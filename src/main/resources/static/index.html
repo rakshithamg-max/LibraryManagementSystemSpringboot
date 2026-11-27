@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Management System</title>
+    <!-- Bootstrap 5 is bundled locally (css/ and js/) so the app works without internet -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <h1 class="app-title">Product Management System</h1>
+            <p class="app-subtitle mb-0">Inventory dashboard &middot; Spring Boot REST API &middot; MySQL</p>
+        </div>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnRefresh">Refresh data</button>
+    </div>
+</header>
+
+<main class="container-xl py-4">
+
+    <!-- ============ ALERTS ============ -->
+    <div id="alertArea" aria-live="polite"></div>
+
+    <!-- ============ SUMMARY CARDS ============ -->
+    <section class="row g-3 mb-4" aria-label="Dashboard summary">
+        <div class="col-12 col-md-4">
+            <div class="card stat-card stat-total h-100">
+                <div class="card-body">
+                    <div class="stat-label">Total Products</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card stat-qty h-100">
+                <div class="card-body">
+                    <div class="stat-label">Total Inventory Quantity</div>
+                    <div class="stat-value" id="statQuantity">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card stat-card stat-low h-100">
+                <div class="card-body">
+                    <div class="stat-label">Low-Stock Products <span class="text-muted small">(quantity &lt; 5)</span></div>
+                    <div class="stat-value" id="statLow">0</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+
+        <!-- ============ ADD / EDIT FORM ============ -->
+        <div class="col-12 col-lg-4">
+            <div class="card panel-card" id="formCard">
+                <div class="card-header panel-header">
+                    <h2 class="panel-title" id="formTitle">Add product</h2>
+                </div>
+                <div class="card-body">
+                    <form id="productForm" novalidate>
+                        <input type="hidden" id="productId">
+
+                        <div class="mb-3">
+                            <label for="productName" class="form-label">Product Name</label>
+                            <input type="text" class="form-control" id="productName" maxlength="100" placeholder="e.g. Wireless Mouse" required>
+                            <div class="invalid-feedback" id="productNameError"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <input type="text" class="form-control" id="category" maxlength="100" list="categoryList" placeholder="e.g. Electronics" required>
+                            <datalist id="categoryList"></datalist>
+                            <div class="invalid-feedback" id="categoryError"></div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label for="price" class="form-label">Price (&#8377;)</label>
+                                <input type="number" class="form-control" id="price" min="0.01" step="0.01" placeholder="0.00" required>
+                                <div class="invalid-feedback" id="priceError"></div>
+                            </div>
+                            <div class="col-6">
+                                <label for="quantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="quantity" min="0" step="1" placeholder="0" required>
+                                <div class="invalid-feedback" id="quantityError"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1" id="saveBtn">Add product</button>
+                            <button type="button" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ PRODUCT LIST ============ -->
+        <div class="col-12 col-lg-8">
+            <div class="card panel-card">
+                <div class="card-header panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h2 class="panel-title mb-0">Products</h2>
+                    <div id="activeFilter" class="d-none">
+                        <span class="badge text-bg-info" id="activeFilterText"></span>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="clearFilterBtn">Clear filter</button>
+                    </div>
+                </div>
+
+                <div class="card-body border-bottom filter-bar">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label for="searchInput" class="form-label small mb-1">Search</label>
+                            <input type="search" class="form-control form-control-sm" id="searchInput" placeholder="Name, category or ID">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="filterMinPrice" class="form-label small mb-1">Minimum price</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control" id="filterMinPrice" min="0" step="0.01" placeholder="100">
+                                <button class="btn btn-outline-primary" type="button" id="btnFilterPrice">Filter</button>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="filterCategory" class="form-label small mb-1">Category</label>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="filterCategory" list="categoryList" placeholder="Electronics">
+                                <button class="btn btn-outline-primary" type="button" id="btnFilterCategory">Filter</button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-2 d-grid">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnShowAll">Show all</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-relative">
+                    <div class="loading-overlay d-none" id="tableLoading" role="status">
+                        <div class="spinner-border text-primary" aria-hidden="true"></div>
+                        <span class="ms-2">Loading products...</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="productTable">
+                            <thead>
+                                <tr>
+                                    <th>Product ID</th>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th>Stock Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state d-none" id="emptyState">
+                        <p class="empty-title mb-1" id="emptyTitle">No products yet</p>
+                        <p class="text-muted mb-0" id="emptyText">Use the form to add your first product.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ REPORTS ============ -->
+    <section class="card panel-card mt-4" aria-labelledby="reportsHeading">
+        <div class="card-header panel-header">
+            <h2 class="panel-title" id="reportsHeading">Reports</h2>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3">
+                    <form id="priceReportForm" class="report-box" novalidate>
+                        <label for="reportMinPrice" class="form-label">Price report</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="reportMinPrice" min="0" step="0.01" value="100" placeholder="Minimum price">
+                            <button class="btn btn-primary" type="submit">Run</button>
+                        </div>
+                        <div class="form-text">Products priced at or above this value.</div>
+                    </form>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <form id="categoryReportForm" class="report-box" novalidate>
+                        <label for="reportCategory" class="form-label">Category report</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="reportCategory" list="categoryList" placeholder="Category">
+                            <button class="btn btn-primary" type="submit">Run</button>
+                        </div>
+                        <div class="form-text">All products in a category (not case sensitive).</div>
+                    </form>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <form id="topStockReportForm" class="report-box" novalidate>
+                        <label for="reportLimit" class="form-label">Top-stock report</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="reportLimit" min="1" step="1" value="5" placeholder="How many">
+                            <button class="btn btn-primary" type="submit">Run</button>
+                        </div>
+                        <div class="form-text">Products with the highest quantity.</div>
+                    </form>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <div class="report-box">
+                        <div class="form-label">Low-stock report</div>
+                        <button type="button" class="btn btn-danger w-100" id="btnLowStockReport">Show low-stock products</button>
+                        <div class="form-text">Products with quantity below 5.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-none" id="reportResult">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="report-title mb-0" id="reportTitle"></h3>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearReport">Close report</button>
+                </div>
+                <div class="position-relative">
+                    <div class="loading-overlay d-none" id="reportLoading" role="status">
+                        <div class="spinner-border text-primary" aria-hidden="true"></div>
+                        <span class="ms-2">Loading report...</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Product ID</th>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th>Stock Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted text-center my-3 d-none" id="reportEmpty">No products match this report.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="app-footer text-center py-3">
+    Product Management System &middot; Mini Project
+</footer>
+
+<!-- ============ DELETE CONFIRMATION MODAL ============ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteModalLabel">Delete product</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Delete <strong id="deleteProductName"></strong> (ID <span id="deleteProductId"></span>)? This cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete product</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

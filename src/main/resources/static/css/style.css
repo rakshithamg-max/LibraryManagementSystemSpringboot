@@ -1,0 +1,167 @@
+/* ===== Product Management System - dashboard styles =====
+   Palette: ink #1c2b2d, slate-green #17403e, paper #f2f5f3, signal red #c62828 */
+
+:root {
+    --ink: #1c2b2d;
+    --brand: #17403e;
+    --brand-light: #2c7a73;
+    --paper: #f2f5f3;
+    --line: #d9e1dd;
+    --danger: #c62828;
+    --danger-bg: #fdecea;
+    --ok: #2e7d32;
+}
+
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1 0 auto; }
+
+/* ---------- Header ---------- */
+.app-header {
+    background: var(--brand);
+    color: #fff;
+    padding: 1.1rem 0;
+    border-bottom: 4px solid var(--brand-light);
+}
+.app-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin: 0;
+}
+.app-subtitle {
+    color: #b9d3cf;
+    font-size: 0.9rem;
+}
+
+/* ---------- Summary cards ---------- */
+.stat-card {
+    border: 1px solid var(--line);
+    border-left-width: 6px;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(23, 64, 62, 0.06);
+}
+.stat-total { border-left-color: var(--brand-light); }
+.stat-qty   { border-left-color: #6b8f71; }
+.stat-low   { border-left-color: var(--danger); }
+.stat-label { font-size: 0.9rem; color: #4d6366; }
+.stat-value { font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+.stat-low .stat-value { color: var(--danger); }
+
+/* ---------- Panels ---------- */
+.panel-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(23, 64, 62, 0.06);
+    overflow: hidden;
+}
+.panel-header {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 0.85rem 1.1rem;
+}
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+.panel-card.editing { border-color: var(--brand-light); box-shadow: 0 0 0 3px rgba(44, 122, 115, 0.18); }
+.panel-card.editing .panel-header { background: #e8f2f0; }
+
+/* ---------- Forms ---------- */
+.form-label { font-weight: 600; font-size: 0.9rem; }
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brand-light);
+    box-shadow: 0 0 0 0.2rem rgba(44, 122, 115, 0.2);
+}
+.filter-bar { background: #f8faf9; }
+
+/* ---------- Buttons (Bootstrap overrides) ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--brand-light);
+    --bs-btn-border-color: var(--brand-light);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-disabled-bg: var(--brand-light);
+    --bs-btn-disabled-border-color: var(--brand-light);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--brand-light);
+    --bs-btn-border-color: var(--brand-light);
+    --bs-btn-hover-bg: var(--brand-light);
+    --bs-btn-hover-border-color: var(--brand-light);
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+}
+.btn-link { color: var(--brand-light); }
+
+/* ---------- Table ---------- */
+.table > thead > tr > th {
+    background: #eaf0ed;
+    color: #32494c;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+}
+.table td { vertical-align: middle; }
+.table-hover > tbody > tr:hover > * { --bs-table-hover-bg: #f1f7f5; }
+
+/* Low-stock highlighting */
+tr.low-stock-row > td { background-color: var(--danger-bg); }
+tr.low-stock-row .qty-cell { color: var(--danger); font-weight: 700; }
+.table-hover > tbody > tr.low-stock-row:hover > * { --bs-table-hover-bg: #fbdcd8; }
+.badge-low { background-color: var(--danger) !important; color: #fff; }
+.badge-ok  { background-color: var(--ok) !important; color: #fff; }
+
+.action-buttons { white-space: nowrap; }
+
+/* ---------- Loading + empty state ---------- */
+.loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.8);
+}
+.empty-state { text-align: center; padding: 2.5rem 1rem; }
+.empty-title { font-size: 1.1rem; font-weight: 600; }
+
+/* ---------- Reports ---------- */
+.report-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.9rem;
+    background: #fbfcfb;
+    height: 100%;
+}
+.report-title { font-size: 1.05rem; font-weight: 600; }
+
+/* ---------- Alerts + footer ---------- */
+#alertArea .alert { margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+.app-footer { color: #5f7376; font-size: 0.85rem; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 575.98px) {
+    .app-title { font-size: 1.25rem; }
+    .stat-value { font-size: 1.8rem; }
+    .table { font-size: 0.9rem; }
+    .action-buttons .btn { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
