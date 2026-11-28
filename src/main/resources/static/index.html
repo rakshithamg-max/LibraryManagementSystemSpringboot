@@ -4,251 +4,291 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Product Management System</title>
-    <!-- Bootstrap 5 is bundled locally (css/ and js/) so the app works without internet -->
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="app-shell">
 
-<!-- ============ HEADER ============ -->
-<header class="app-header">
-    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <div>
-            <h1 class="app-title">Product Management System</h1>
-            <p class="app-subtitle mb-0">Inventory dashboard &middot; Spring Boot REST API &middot; MySQL</p>
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-mark">PM</span>
+            <div>
+                <div class="brand-name">Product Management</div>
+                <div class="brand-sub">System</div>
+            </div>
         </div>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnRefresh">Refresh data</button>
-    </div>
-</header>
+        <nav class="sidebar-nav" aria-label="Sections">
+            <a href="#overview" class="side-link">Overview</a>
+            <a href="#manage" class="side-link">Add / Edit Product</a>
+            <a href="#products" class="side-link">Products</a>
+            <a href="#reports" class="side-link">Reports</a>
+        </nav>
+        <button type="button" class="btn btn-sm btn-outline-light sidebar-refresh" id="btnRefresh">Refresh data</button>
+    </aside>
 
-<main class="container-xl py-4">
+    <!-- ============ CONTENT ============ -->
+    <main class="content">
 
-    <!-- ============ ALERTS ============ -->
-    <div id="alertArea" aria-live="polite"></div>
+        <div class="page-head">
+            <div class="page-head-text">
+                <h1 class="page-title">Product Management System</h1>
+                <p class="page-sub mb-0">Inventory dashboard &middot; Spring Boot REST API &middot; MySQL</p>
+            </div>
+            <!-- decorative illustration: shelf with boxes -->
+            <svg class="hero-art" viewBox="0 0 360 120" aria-hidden="true">
+                <rect x="10" y="100" width="340" height="6" rx="3" fill="#b5d6cd"/>
+                <rect x="30" y="62" width="50" height="38" rx="3" fill="#cfe3dd"/>
+                <rect x="51" y="62" width="8" height="38" fill="#b5d6cd"/>
+                <rect x="36" y="30" width="38" height="32" rx="3" fill="#dcebe6"/>
+                <rect x="51" y="30" width="8" height="32" fill="#c3dcd4"/>
+                <rect x="88" y="76" width="36" height="24" rx="3" fill="#dcebe6"/>
+                <rect x="150" y="48" width="60" height="52" rx="3" fill="#cfe3dd"/>
+                <path d="M150 64h60M150 80h60" stroke="#b5d6cd" stroke-width="4"/>
+                <rect x="222" y="70" width="44" height="30" rx="3" fill="#dcebe6"/>
+                <rect x="272" y="58" width="52" height="42" rx="3" fill="#cfe3dd"/>
+                <rect x="294" y="58" width="8" height="42" fill="#b5d6cd"/>
+                <rect x="280" y="32" width="34" height="26" rx="3" fill="#dcebe6"/>
+                <circle cx="190" cy="26" r="13" fill="#e7f1ed" stroke="#b5d6cd" stroke-width="3"/>
+                <path d="M184 26l4 4 8-8" fill="none" stroke="#9cc7bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
 
-    <!-- ============ SUMMARY CARDS ============ -->
-    <section class="row g-3 mb-4" aria-label="Dashboard summary">
-        <div class="col-12 col-md-4">
-            <div class="card stat-card stat-total h-100">
-                <div class="card-body">
+        <div id="alertArea" aria-live="polite"></div>
+
+        <!-- Overview -->
+        <section id="overview" class="row g-3 mb-4" aria-label="Dashboard summary">
+            <div class="col-12 col-md-4">
+                <div class="card stat-card stat-total h-100"><div class="card-body">
+                    <svg class="stat-icon" viewBox="0 0 64 64" aria-hidden="true">
+                        <path d="M32 6 56 18v28L32 58 8 46V18z" fill="#d6e8e3"/>
+                        <path d="M32 30 56 18v28L32 58z" fill="#c3dfd7"/>
+                        <path d="M32 6 56 18 32 30 8 18z" fill="#b5d6cd"/>
+                    </svg>
                     <div class="stat-label">Total Products</div>
                     <div class="stat-value" id="statTotal">0</div>
-                </div>
+                </div></div>
             </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="card stat-card stat-qty h-100">
-                <div class="card-body">
+            <div class="col-12 col-md-4">
+                <div class="card stat-card stat-qty h-100"><div class="card-body">
+                    <svg class="stat-icon" viewBox="0 0 64 64" aria-hidden="true">
+                        <path d="M32 8 58 20 32 32 6 20z" fill="#cfe3d3"/>
+                        <path d="M6 31 32 43 58 31" fill="none" stroke="#b7d2bd" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M6 42 32 54 58 42" fill="none" stroke="#a3c5ac" stroke-width="5" stroke-linejoin="round"/>
+                    </svg>
                     <div class="stat-label">Total Inventory Quantity</div>
                     <div class="stat-value" id="statQuantity">0</div>
-                </div>
+                </div></div>
             </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="card stat-card stat-low h-100">
-                <div class="card-body">
-                    <div class="stat-label">Low-Stock Products <span class="text-muted small">(quantity &lt; 5)</span></div>
+            <div class="col-12 col-md-4">
+                <div class="card stat-card stat-low h-100"><div class="card-body">
+                    <svg class="stat-icon" viewBox="0 0 64 64" aria-hidden="true">
+                        <path d="M32 8 58 54H6z" fill="#f9d5d1" stroke="#f9d5d1" stroke-width="6" stroke-linejoin="round"/>
+                        <rect x="29.5" y="24" width="5" height="17" rx="2.5" fill="#fff"/>
+                        <circle cx="32" cy="47" r="3" fill="#fff"/>
+                    </svg>
+                    <div class="stat-label">Low-Stock Products <span class="small">(quantity &lt; 5)</span></div>
                     <div class="stat-value" id="statLow">0</div>
-                </div>
+                </div></div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <div class="row g-4">
-
-        <!-- ============ ADD / EDIT FORM ============ -->
-        <div class="col-12 col-lg-4">
-            <div class="card panel-card" id="formCard">
+        <!-- Add / Edit form (horizontal) -->
+        <section id="manage" class="card panel-card mb-4">
+            <div id="formCard">
                 <div class="card-header panel-header">
                     <h2 class="panel-title" id="formTitle">Add product</h2>
                 </div>
                 <div class="card-body">
                     <form id="productForm" novalidate>
                         <input type="hidden" id="productId">
-
-                        <div class="mb-3">
-                            <label for="productName" class="form-label">Product Name</label>
-                            <input type="text" class="form-control" id="productName" maxlength="100" placeholder="e.g. Wireless Mouse" required>
-                            <div class="invalid-feedback" id="productNameError"></div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="category" class="form-label">Category</label>
-                            <input type="text" class="form-control" id="category" maxlength="100" list="categoryList" placeholder="e.g. Electronics" required>
-                            <datalist id="categoryList"></datalist>
-                            <div class="invalid-feedback" id="categoryError"></div>
-                        </div>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-6">
+                        <div class="row g-3 align-items-start">
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <label for="productName" class="form-label">Product Name</label>
+                                <input type="text" class="form-control" id="productName" maxlength="100" placeholder="e.g. Wireless Mouse" required>
+                                <div class="invalid-feedback" id="productNameError"></div>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <label for="category" class="form-label">Category</label>
+                                <input type="text" class="form-control" id="category" maxlength="100" list="categoryList" placeholder="e.g. Electronics" required>
+                                <datalist id="categoryList"></datalist>
+                                <div class="invalid-feedback" id="categoryError"></div>
+                            </div>
+                            <div class="col-6 col-xl-2">
                                 <label for="price" class="form-label">Price (&#8377;)</label>
                                 <input type="number" class="form-control" id="price" min="0.01" step="0.01" placeholder="0.00" required>
                                 <div class="invalid-feedback" id="priceError"></div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-6 col-xl-2">
                                 <label for="quantity" class="form-label">Quantity</label>
                                 <input type="number" class="form-control" id="quantity" min="0" step="1" placeholder="0" required>
                                 <div class="invalid-feedback" id="quantityError"></div>
                             </div>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1" id="saveBtn">Add product</button>
-                            <button type="button" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- ============ PRODUCT LIST ============ -->
-        <div class="col-12 col-lg-8">
-            <div class="card panel-card">
-                <div class="card-header panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <h2 class="panel-title mb-0">Products</h2>
-                    <div id="activeFilter" class="d-none">
-                        <span class="badge text-bg-info" id="activeFilterText"></span>
-                        <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="clearFilterBtn">Clear filter</button>
-                    </div>
-                </div>
-
-                <div class="card-body border-bottom filter-bar">
-                    <div class="row g-2 align-items-end">
-                        <div class="col-12 col-md-4">
-                            <label for="searchInput" class="form-label small mb-1">Search</label>
-                            <input type="search" class="form-control form-control-sm" id="searchInput" placeholder="Name, category or ID">
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label for="filterMinPrice" class="form-label small mb-1">Minimum price</label>
-                            <div class="input-group input-group-sm">
-                                <input type="number" class="form-control" id="filterMinPrice" min="0" step="0.01" placeholder="100">
-                                <button class="btn btn-outline-primary" type="button" id="btnFilterPrice">Filter</button>
+                            <div class="col-12 col-xl-2">
+                                <label class="form-label d-none d-xl-block">&nbsp;</label>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary flex-grow-1" id="saveBtn">Add product</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-6 col-md-3">
-                            <label for="filterCategory" class="form-label small mb-1">Category</label>
-                            <div class="input-group input-group-sm">
-                                <input type="text" class="form-control" id="filterCategory" list="categoryList" placeholder="Electronics">
-                                <button class="btn btn-outline-primary" type="button" id="btnFilterCategory">Filter</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product list -->
+        <section id="products" class="card panel-card mb-4">
+            <div class="card-header panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h2 class="panel-title mb-0">Products</h2>
+                <div id="activeFilter" class="d-none">
+                    <span class="badge text-bg-info" id="activeFilterText"></span>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1" id="clearFilterBtn">Clear filter</button>
+                </div>
+            </div>
+
+            <div class="card-body border-bottom filter-bar">
+                <div class="row g-2 align-items-end">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label for="searchInput" class="form-label small mb-1">Search</label>
+                        <input type="search" class="form-control form-control-sm" id="searchInput" placeholder="Name, category or ID">
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <label for="filterMinPrice" class="form-label small mb-1">Minimum price</label>
+                        <div class="input-group input-group-sm">
+                            <input type="number" class="form-control" id="filterMinPrice" min="0" step="0.01" placeholder="100">
+                            <button class="btn btn-outline-primary" type="button" id="btnFilterPrice">Filter</button>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <label for="filterCategory" class="form-label small mb-1">Category</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="filterCategory" list="categoryList" placeholder="Electronics">
+                            <button class="btn btn-outline-primary" type="button" id="btnFilterCategory">Filter</button>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3 d-grid">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnShowAll">Show all</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="position-relative">
+                <div class="loading-overlay d-none" id="tableLoading" role="status">
+                    <div class="spinner-border text-primary" aria-hidden="true"></div>
+                    <span class="ms-2">Loading products...</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="productTable">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Quantity</th>
+                                <th>Stock Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state d-none" id="emptyState">
+                    <svg class="empty-art" viewBox="0 0 160 100" aria-hidden="true">
+                        <rect x="10" y="88" width="140" height="5" rx="2.5" fill="#cfe3dd"/>
+                        <rect x="24" y="52" width="46" height="36" rx="3" fill="#dcebe6"/>
+                        <rect x="43" y="52" width="8" height="36" fill="#cfe3dd"/>
+                        <rect x="80" y="30" width="54" height="58" rx="3" fill="#e4efeb"/>
+                        <path d="M80 48h54M80 66h54" stroke="#cfe3dd" stroke-width="4"/>
+                    </svg>
+                    <p class="empty-title mb-1" id="emptyTitle">No products yet</p>
+                    <p class="text-muted mb-0" id="emptyText">Use the form to add your first product.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports -->
+        <section id="reports" class="card panel-card mb-4" aria-labelledby="reportsHeading">
+            <div class="card-header panel-header">
+                <h2 class="panel-title" id="reportsHeading">Reports</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <form id="priceReportForm" class="report-box" novalidate>
+                            <label for="reportMinPrice" class="form-label">Price report</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="reportMinPrice" min="0" step="0.01" value="100" placeholder="Minimum price">
+                                <button class="btn btn-primary" type="submit">Run</button>
                             </div>
-                        </div>
-                        <div class="col-12 col-md-2 d-grid">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnShowAll">Show all</button>
+                            <div class="form-text">Products priced at or above this value.</div>
+                        </form>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <form id="categoryReportForm" class="report-box" novalidate>
+                            <label for="reportCategory" class="form-label">Category report</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="reportCategory" list="categoryList" placeholder="Category">
+                                <button class="btn btn-primary" type="submit">Run</button>
+                            </div>
+                            <div class="form-text">All products in a category (not case sensitive).</div>
+                        </form>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <form id="topStockReportForm" class="report-box" novalidate>
+                            <label for="reportLimit" class="form-label">Top-stock report</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="reportLimit" min="1" step="1" value="5" placeholder="How many">
+                                <button class="btn btn-primary" type="submit">Run</button>
+                            </div>
+                            <div class="form-text">Products with the highest quantity.</div>
+                        </form>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <div class="report-box">
+                            <div class="form-label">Low-stock report</div>
+                            <button type="button" class="btn btn-danger w-100" id="btnLowStockReport">Show low-stock products</button>
+                            <div class="form-text">Products with quantity below 5.</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="position-relative">
-                    <div class="loading-overlay d-none" id="tableLoading" role="status">
-                        <div class="spinner-border text-primary" aria-hidden="true"></div>
-                        <span class="ms-2">Loading products...</span>
+                <div class="mt-4 d-none" id="reportResult">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h3 class="report-title mb-0" id="reportTitle"></h3>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearReport">Close report</button>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="productTable">
-                            <thead>
-                                <tr>
-                                    <th>Product ID</th>
-                                    <th>Product Name</th>
-                                    <th>Category</th>
-                                    <th class="text-end">Price</th>
-                                    <th class="text-end">Quantity</th>
-                                    <th>Stock Status</th>
-                                    <th class="text-end">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="productTableBody"></tbody>
-                        </table>
-                    </div>
-                    <div class="empty-state d-none" id="emptyState">
-                        <p class="empty-title mb-1" id="emptyTitle">No products yet</p>
-                        <p class="text-muted mb-0" id="emptyText">Use the form to add your first product.</p>
+                    <div class="position-relative">
+                        <div class="loading-overlay d-none" id="reportLoading" role="status">
+                            <div class="spinner-border text-primary" aria-hidden="true"></div>
+                            <span class="ms-2">Loading report...</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th class="text-end">Price</th>
+                                        <th class="text-end">Quantity</th>
+                                        <th>Stock Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody"></tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted text-center my-3 d-none" id="reportEmpty">No products match this report.</p>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- ============ REPORTS ============ -->
-    <section class="card panel-card mt-4" aria-labelledby="reportsHeading">
-        <div class="card-header panel-header">
-            <h2 class="panel-title" id="reportsHeading">Reports</h2>
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-12 col-md-6 col-xl-3">
-                    <form id="priceReportForm" class="report-box" novalidate>
-                        <label for="reportMinPrice" class="form-label">Price report</label>
-                        <div class="input-group">
-                            <input type="number" class="form-control" id="reportMinPrice" min="0" step="0.01" value="100" placeholder="Minimum price">
-                            <button class="btn btn-primary" type="submit">Run</button>
-                        </div>
-                        <div class="form-text">Products priced at or above this value.</div>
-                    </form>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                    <form id="categoryReportForm" class="report-box" novalidate>
-                        <label for="reportCategory" class="form-label">Category report</label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="reportCategory" list="categoryList" placeholder="Category">
-                            <button class="btn btn-primary" type="submit">Run</button>
-                        </div>
-                        <div class="form-text">All products in a category (not case sensitive).</div>
-                    </form>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                    <form id="topStockReportForm" class="report-box" novalidate>
-                        <label for="reportLimit" class="form-label">Top-stock report</label>
-                        <div class="input-group">
-                            <input type="number" class="form-control" id="reportLimit" min="1" step="1" value="5" placeholder="How many">
-                            <button class="btn btn-primary" type="submit">Run</button>
-                        </div>
-                        <div class="form-text">Products with the highest quantity.</div>
-                    </form>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                    <div class="report-box">
-                        <div class="form-label">Low-stock report</div>
-                        <button type="button" class="btn btn-danger w-100" id="btnLowStockReport">Show low-stock products</button>
-                        <div class="form-text">Products with quantity below 5.</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-4 d-none" id="reportResult">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h3 class="report-title mb-0" id="reportTitle"></h3>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearReport">Close report</button>
-                </div>
-                <div class="position-relative">
-                    <div class="loading-overlay d-none" id="reportLoading" role="status">
-                        <div class="spinner-border text-primary" aria-hidden="true"></div>
-                        <span class="ms-2">Loading report...</span>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-striped align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Product ID</th>
-                                    <th>Product Name</th>
-                                    <th>Category</th>
-                                    <th class="text-end">Price</th>
-                                    <th class="text-end">Quantity</th>
-                                    <th>Stock Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reportTableBody"></tbody>
-                        </table>
-                    </div>
-                    <p class="text-muted text-center my-3 d-none" id="reportEmpty">No products match this report.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-</main>
-
-<footer class="app-footer text-center py-3">
-    Product Management System &middot; Mini Project
-</footer>
+        <footer class="app-footer text-center py-2">Product Management System &middot; Mini Project</footer>
+    </main>
+</div>
 
 <!-- ============ DELETE CONFIRMATION MODAL ============ -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
