@@ -15,7 +15,7 @@ import com.example.productmanagement.repository.ProductRepository;
 @Service
 @Transactional
 public class ProductServiceImpl implements ProductService {
-
+	private static final BigDecimal MAX_PRICE = new BigDecimal("99999");
     private final ProductRepository productRepository;
 
     public ProductServiceImpl(ProductRepository productRepository) {
@@ -87,7 +87,7 @@ public class ProductServiceImpl implements ProductService {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit must be a positive number");
         }
-        return productRepository.findAllByOrderByQuantityDesc(PageRequest.of(0, limit))
+        return productRepository.findTopNByOrderByQuantityDesc(PageRequest.of(0, limit))
                 .stream().map(this::toDTO).toList();
     }
 
@@ -121,6 +121,9 @@ public class ProductServiceImpl implements ProductService {
         }
         if (dto.getPrice() == null || dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Price must be greater than 0.00");
+        }
+        if (dto.getPrice().compareTo(MAX_PRICE) > 0) {
+            throw new IllegalArgumentException("Price must not exceed 99999");
         }
         if (dto.getQuantity() == null || dto.getQuantity() < 0) {
             throw new IllegalArgumentException("Quantity must be 0 or more");

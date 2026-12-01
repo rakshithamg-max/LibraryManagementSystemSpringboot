@@ -236,3 +236,192 @@ body {
 .table-hover > tbody > tr:hover > * { --bs-table-hover-bg: #f5f8fc; }
 .page-head { background: linear-gradient(135deg, #eaf4f1 0%, #eef3fb 100%); border-color: #e1e7ef; }
 .page-sub, .app-footer { color: #64748b; }
+
+
+/* ===== Sidebar quick actions + emoji icons ===== */
+.sidebar-actions { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.side-heading { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8fb8b1; padding-left: 0.2rem; }
+.side-action {
+    display: flex; align-items: center; gap: 0.6rem;
+    width: 100%; text-align: left;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff; font-weight: 600; cursor: pointer;
+    transition: background 0.15s;
+}
+.side-action:hover { background: rgba(255, 255, 255, 0.2); }
+.side-action .side-icon { font-size: 1.05rem; width: 1.4rem; text-align: center; }
+.side-action-add { border-left: 4px solid #5fd3a8; }
+.side-action-edit { border-left: 4px solid #f0c75e; }
+.side-action-delete { border-left: 4px solid #ff8a80; }
+
+/* Emoji on existing buttons (added with CSS only) */
+button[data-action="edit"]::before { content: "\270F\FE0F "; }
+button[data-action="delete"]::before { content: "\1F5D1\FE0F "; }
+#saveBtn::before { content: "\2795 "; }
+#formCard.editing #saveBtn::before { content: "\1F4BE "; }
+#resetBtn::before { content: "\21BA "; }
+#confirmDeleteBtn::before { content: "\1F5D1\FE0F "; }
+#btnRefresh::before { content: "\1F504 "; }
+.side-link[href="#overview"]::before { content: "\1F4CA "; }
+.side-link[href="#manage"]::before { content: "\1F4DD "; }
+.side-link[href="#products"]::before { content: "\1F4E6 "; }
+.side-link[href="#reports"]::before { content: "\1F4C8 "; }
+
+@media (max-width: 991.98px) {
+    .sidebar-actions { flex-direction: row; flex-wrap: wrap; order: 4; width: 100%; margin-top: 0; }
+    .side-heading { display: none; }
+    .side-action { width: auto; padding: 0.35rem 0.7rem; font-size: 0.88rem; }
+}
+
+/* ===== Smooth & Elegant Animations ===== */
+
+/* Main page entrance */
+.content {
+    animation: pageFade 0.7s ease-out;
+}
+
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Page heading animation */
+.page-head {
+    animation: headerReveal 0.8s ease-out;
+}
+
+@keyframes headerReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Summary cards */
+.stat-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: cardReveal 0.7s ease both;
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(60, 100, 80, 0.12);
+}
+
+@keyframes cardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Panels */
+.panel-card {
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.panel-card:hover {
+    box-shadow: 0 6px 18px rgba(60, 100, 80, 0.09);
+}
+
+/* Sidebar links */
+.side-link {
+    transition: background 0.3s ease,
+                color 0.3s ease,
+                padding-left 0.3s ease,
+                border-color 0.3s ease;
+}
+
+.side-link:hover {
+    padding-left: 1.1rem;
+}
+
+/* Sidebar action buttons */
+.side-action {
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.side-action:hover {
+    transform: translateX(4px);
+}
+
+/* Buttons */
+.btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+/* Product table rows */
+.table tbody tr {
+    transition: background-color 0.25s ease;
+}
+
+/* Logo animation */
+.brand-mark {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand-mark:hover {
+    transform: rotate(-5deg) scale(1.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Smooth notification appearance */
+#alertArea .alert {
+    animation: alertSlide 0.4s ease-out;
+}
+
+@keyframes alertSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+    .content,
+    .page-head,
+    .stat-card,
+    #alertArea .alert {
+        animation: none !important;
+    }
+
+    .stat-card:hover,
+    .panel-card:hover,
+    .side-link:hover,
+    .side-action:hover,
+    .btn:hover,
+    .btn:active,
+    .brand-mark:hover {
+        transform: none !important;
+    }
+}

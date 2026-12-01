@@ -54,7 +54,7 @@ class ProductRepositoryTest {
 
     @Test
     void topStock_returnsHighestQuantityFirst_limitedToN() {
-        List<Product> top = repository.findAllByOrderByQuantityDesc(PageRequest.of(0, 2));
+        List<Product> top = repository.findTopNByOrderByQuantityDesc(PageRequest.of(0, 2));
         assertEquals(2, top.size());
         assertEquals("Mouse", top.get(0).getProductName());
         assertEquals("Keyboard", top.get(1).getProductName());

@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
+import jakarta.validation.constraints.DecimalMax;
 /**
  * Request/response payload for products.
  * JSON property names: productId, productName, category, price, quantity (+ read-only lowStock).
@@ -31,9 +31,10 @@ public class ProductDTO {
 
     @NotNull(message = "Price is required")
     @DecimalMin(value = "0.00", inclusive = false, message = "Price must be greater than 0.00")
+    @DecimalMax(value = "99999.00", message = "Price must not exceed 99999")
     @Digits(integer = 8, fraction = 2, message = "Price must have at most 8 digits and 2 decimal places")
     private BigDecimal price;
-
+    
     @NotNull(message = "Quantity is required")
     @Min(value = 0, message = "Quantity must be 0 or more")
     private Integer quantity;
