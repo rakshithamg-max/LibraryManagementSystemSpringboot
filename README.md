@@ -1,3 +1,18 @@
+<img width="1917" height="912" alt="02-product-dashboard png" src="https://github.com/user-attachments/assets/b89a5545-d0c2-430a-b24a-b7a17f21f8e2" />
+
+<img width="1917" height="920" alt="Screenshot 2026-12-04 144312" src="https://github.com/user-attachments/assets/57c8f5eb-9ab1-4c20-806a-267df68cee8c" />
+<img width="1917" height="917" alt="Screenshot 2026-12-04 143614" src="https://github.com/user-attachments/assets/e5fbf0e1-9ec9-4d76-b710-20487e58e5ac" />
+
+<img width="1917" height="910" alt="Screenshot 2026-12-04 144403" src="https://github.com/user-attachments/assets/91b83187-ba2d-4a0d-b53d-d654da744000" />
+<img width="1917" height="912" alt="Screenshot 2026-12-04 144335" src="https://github.com/user-attachments/assets/1310db82-3e6e-455b-88d8-ae5cc03ba803" />
+
+
+
+
+
+
+
+
 # Product Management System
 
 REST API + dashboard built with **Java 17, Spring Boot 3, Spring Data JPA, MySQL, HTML5, Bootstrap 5 and Vanilla JavaScript (Fetch API)**.
